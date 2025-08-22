@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LeBron Clicker</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(to right, #ffb347, #ffcc33);
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+    }
+    #game {
+        display: flex;
+        margin-top: 20px;
+    }
+    #clicker {
+        text-align: center;
+        margin-right: 20px;
+    }
+    #lebron-btn {
+        width: 250px;
+        height: 250px;
+        background: url('https://i.pinimg.com/originals/4e/53/09/4e5309980c5275edc4f3f84c5b7b7967.png') no-repeat center;
+        background-size: contain;
+        border: none;
+        cursor: pointer;
+        transition: transform 0.1s;
+    }
+    #lebron-btn:active {
+        transform: scale(0.9);
+    }
+    #score {
+        font-size: 32px;
+        margin-top: 10px;
+    }
+    #upgrades {
+        width: 350px;
+        background: rgba(255,255,255,0.8);
+        padding: 15px;
+        border-radius: 15px;
+        overflow-y: auto;
+        max-height: 600px;
+    }
+    .upgrade {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+        padding: 5px;
+        background: rgba(255,255,255,0.9);
+        border-radius: 10px;
+        cursor: pointer;
+        transition: transform 0.1s;
+    }
+    .upgrade:hover {
+        transform: scale(1.05);
+        background: rgba(255,255,255,1);
+    }
+    .upgrade img {
+        width: 50px;
+        height: 50px;
+        margin-right: 10px;
+        border-radius: 50%;
+        animation: float 2s ease-in-out infinite alternate;
+    }
+    @keyframes float {
+        from {transform: translateY(0);}
+        to {transform: translateY(-10px);}
+    }
+    .upgrade-info {
+        flex: 1;
+    }
+    .upgrade-info p {
+        margin: 0;
+        font-size: 14px;
+    }
+    .upgrade-cost {
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+<div id="game">
+    <div id="clicker">
+        <button id="lebron-btn"></button>
+        <div id="score">0</div>
+    </div>
+    <div id="upgrades">
+        <h2>Upgrades</h2>
+    </div>
+</div>
+
+<script>
+let score = 0;
+let clicksPerClick = 1;
+let autoClicks = 0;
+
+const lebronBtn = document.getElementById('lebron-btn');
+const scoreDisplay = document.getElementById('score');
+const upgradesDiv = document.getElementById('upgrades');
+
+lebronBtn.addEventListener('click', () => {
+    score += clicksPerClick;
+    updateScore();
+});
+
+function updateScore() {
+    scoreDisplay.textContent = score;
+}
+
+// Upgrade definitions
+let upgrades = [];
+for(let i=1;i<=50;i++){
+    let type;
+    if(i % 3 === 1) type = 'click';
+    else if(i % 3 === 2) type = 'auto';
+    else type = 'special';
+    upgrades.push({
+        id: i,
+        name: type === 'click' ? `Click Boost ${i}` : type === 'auto' ? `Auto Click ${i}` : `Special ${i}`,
+        cost: i*10,
+        type: type,
+        purchased: false
+    });
+}
+
+function renderUpgrades() {
+    upgradesDiv.innerHTML = '<h2>Upgrades</h2>';
+    upgrades.forEach(upg => {
+        const upgDiv = document.createElement('div');
+        upgDiv.className = 'upgrade';
+        upgDiv.innerHTML = `
+            <img src="https://i.pinimg.com/originals/4e/53/09/4e5309980c5275edc4f3f84c5b7b7967.png" />
+            <div class="upgrade-info">
+                <p>${upg.name}</p>
+                <p class="upgrade-cost">Cost: ${upg.cost}</p>
+            </div>
+        `;
+        upgDiv.addEventListener('click', () => buyUpgrade(upg.id));
+        if(upg.purchased) upgDiv.style.opacity = 0.5;
+        upgradesDiv.appendChild(upgDiv);
+    });
+}
+
+function buyUpgrade(id) {
+    const upg = upgrades.find(u => u.id === id);
+    if(score >= upg.cost && !upg.purchased){
+        score -= upg.cost;
+        upg.purchased = true;
+        if(upg.type === 'click') clicksPerClick += 1;
+        else if(upg.type === 'auto') autoClicks += 1;
+        else score += 50; // special instant bonus
+        updateScore();
+        renderUpgrades();
+    }
+}
+
+// Auto clicks
+setInterval(() => {
+    if(autoClicks>0){
+        score += autoClicks;
+        updateScore();
+    }
+}, 1000);
+
+renderUpgrades();
+</script>
+</body>
+</html>
